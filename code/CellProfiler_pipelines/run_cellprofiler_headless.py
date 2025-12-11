@@ -119,6 +119,7 @@ def run_cellprofiler(
     input_dirs: list,
     output_dir: str,
     log_level: str = "INFO",
+    num_workers: int = 1,
     additional_args: list = None
 ) -> int:
     """
@@ -165,6 +166,10 @@ def run_cellprofiler(
         f"--log-level={log_level}"
     ])
     
+    # Add parallel processing if workers > 1
+    if num_workers > 1:
+        cmd.extend(["-n", str(num_workers)])
+    
     # Add any additional arguments
     if additional_args:
         cmd.extend(additional_args)
@@ -179,6 +184,7 @@ def run_cellprofiler(
         print(f"  {i}. {input_dir}")
     print(f"Output:    {output_dir}")
     print(f"Log Level: {log_level}")
+    print(f"Workers:   {num_workers}" + (" (parallel processing)" if num_workers > 1 else ""))
     print("=" * 60)
     print(f"\nCommand: {' '.join(cmd)}\n")
     
@@ -298,6 +304,13 @@ Expected folder structure (example):
         help="Skip input directory validation check"
     )
     
+    parser.add_argument(
+        "-n", "--workers",
+        type=int,
+        default=1,
+        help="Number of parallel workers (default: 1). Use 4-8 for faster processing on multi-core systems."
+    )
+    
     args = parser.parse_args()
     
     # Validate input directory first
@@ -316,6 +329,7 @@ Expected folder structure (example):
         input_dirs=args.input,
         output_dir=args.output,
         log_level=args.log_level,
+        num_workers=args.workers,
         additional_args=args.cpargs
     )
     

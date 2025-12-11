@@ -19,6 +19,7 @@
 #   -i, --input DIR [DIR2 ...]  Input directories to search recursively
 #   -o, --output DIR            Output directory for results
 #   -p, --pipeline FILE         Pipeline file (default: cellpainting_valls_v3.cppipe)
+#   -n, --workers NUM           Number of parallel workers (default: 1)
 #   -h, --help                  Show this help message
 #
 
@@ -33,6 +34,7 @@ PROJECT_ROOT="$(dirname $(dirname "$SCRIPT_DIR"))"
 DEFAULT_INPUT_DIR1="${DEFAULT_INPUT_DIR1:-/nfs/turbo/umms-prensnerturbo/scratch/11052025_CellPainting_round1_C.Valls_A375_A549/test}"
 OUTPUT_DIR="${OUTPUT_DIR:-${PROJECT_ROOT}/results/cellprofiler_output}"
 INPUT_DIRS=()
+NUM_WORKERS=1
 
 # --- PARSE COMMAND LINE ARGUMENTS ---
 while [[ $# -gt 0 ]]; do
@@ -53,6 +55,10 @@ while [[ $# -gt 0 ]]; do
             PIPELINE_FILE="$2"
             shift 2
             ;;
+        -n|--workers)
+            NUM_WORKERS="$2"
+            shift 2
+            ;;
         -h|--help)
             echo "Usage: $0 [options]"
             echo ""
@@ -65,6 +71,8 @@ while [[ $# -gt 0 ]]; do
             echo "                              Can specify multiple if images/masks are separate"
             echo "  -o, --output DIR            Output directory for results"
             echo "  -p, --pipeline FILE         Pipeline file (default: cellpainting_valls_v3.cppipe)"
+            echo "  -n, --workers NUM           Number of parallel workers (default: 1)"
+            echo "                              Recommended: 4-8 for multi-core systems"
             echo "  -h, --help                  Show this help message"
             echo ""
             echo "Examples:"
@@ -146,6 +154,10 @@ for i in "${!INPUT_DIRS[@]}"; do
     echo "  $((i+1)). ${INPUT_DIRS[$i]}"
 done
 echo "Output:    $OUTPUT_DIR"
+echo "Workers:   $NUM_WORKERS"
+if [ "$NUM_WORKERS" -gt 1 ]; then
+    echo "           (parallel processing enabled)"
+fi
 echo "============================================================"
 
 # --- RUN CELLPROFILER HEADLESS ---
@@ -162,6 +174,11 @@ done
 
 # Add output directory and log level
 CMD="$CMD -o \"$OUTPUT_DIR\" --log-level=INFO"
+
+# Add parallel workers if specified
+if [ "$NUM_WORKERS" -gt 1 ]; then
+    CMD="$CMD -n $NUM_WORKERS"
+fi
 
 # Execute the command
 eval $CMD

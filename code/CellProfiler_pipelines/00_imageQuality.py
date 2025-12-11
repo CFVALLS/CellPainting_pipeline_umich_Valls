@@ -21,9 +21,12 @@ from tqdm import tqdm
 
 PATH = Path(__file__).parent.parent
 OUTPUT_DIR = PATH / "results"
+
 # Updated to use FULL dataset (not test folder)
-INPUT_DIR = Path("/nfs/turbo/umms-prensnerturbo/scratch/11052025_CellPainting_round1_C.Valls_A375_A549/round1_20251105_101112/round1")
-ROUND1_CORRECTED_DIR = OUTPUT_DIR / "round1_corrected"
+NFS_STORAGE_DIR = Path("/nfs/turbo/umms-prensnerturbo/scratch/11052025_CellPainting_round1_C.Valls_A375_A549/round1_20251105_101112")
+INPUT_DIR = NFS_STORAGE_DIR / "round1"
+# ROUND1_CORRECTED_DIR = OUTPUT_DIR / "round1_corrected" # test path
+ROUND1_CORRECTED_DIR = NFS_STORAGE_DIR / "round1_corrected" # full path
 QC_FILE = ROUND1_CORRECTED_DIR / "image_qc_metrics.csv"
 CHANNELS_TO_PROCESS = ["C01", "C02", "C03", "C04", "C05"] # Skip C06 (Brightfield)
 
